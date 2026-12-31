@@ -1,1 +1,7 @@
-# genAI-technical_assessment
+# Document Summarization Pipeline on AWS
+ 
+**Approach.** The design is an event-driven pipeline: a document uploaded to Amazon S3 triggers an AWS Step Functions workflow through EventBridge, Lambda (with Textract for scanned files) extracts and chunks the text, and a Claude model on Amazon Bedrock generates the summary, which is stored for delivery to the user. I chose asynchronous processing because users need a summary within minutes rather than instantly, and a small model by default, with escalation to a larger one, to control cost. For the implementation I chose Option A (Document Processing), because chunking decides whether long documents can be summarized reliably. `document_processor.py` reads a text file, splits it if it exceeds 5,000 estimated tokens, and returns the chunks with their count, character count and estimated tokens. It splits at paragraph, line, sentence or word boundaries where possible, and overlaps chunks by about 200 tokens to preserve context.
+ 
+**Assumptions and limitations.** The code assumes UTF-8 plain-text input and estimates tokens at 4 characters each, which is reasonable for English but can undercount for code or other languages; in production I would use the model provider's token counter. The whole file is read into memory, and an overlap can begin mid-word. Only the document-processing step is implemented: the AWS services, model calls, and the hallucination and prompt-injection safeguards are described in the design and written answers, not in the code. With more time, I would connect the function to S3 and Lambda, then evaluate summary quality on a set of sample documents.
+
+
