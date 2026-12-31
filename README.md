@@ -4,4 +4,3 @@
  
 **Assumptions and limitations.** The code assumes UTF-8 plain-text input and estimates tokens at 4 characters each, which is reasonable for English but can undercount for code or other languages; in production I would use the model provider's token counter. The whole file is read into memory, and an overlap can begin mid-word. Only the document-processing step is implemented: the AWS services, model calls, and the hallucination and prompt-injection safeguards are described in the design and written answers, not in the code. With more time, I would connect the function to S3 and Lambda, then evaluate summary quality on a set of sample documents.
 
-
